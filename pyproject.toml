@@ -1,0 +1,65 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vot-datasets"
+dynamic = ["version"]
+description = "Dataset readers for the VOT evaluation toolkit: tracking benchmarks and annotation-tool exports, read in place"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "GPL-3.0-or-later"
+dependencies = []
+
+[project.urls]
+Repository = "https://github.com/0xfedcafe/openvottoolkit-datasets"
+
+[project.optional-dependencies]
+# Needed only for the annotation-tool exports (CVAT, MOT, COCO).
+datumaro = ["datumaro>=1.10; python_version >= '3.11'"]
+test = ["pytest"]
+
+# The toolkit discovers dataset code through these entry-point groups: an indexer
+# lists the sequences of a dataset folder, a loader reads one sequence. Both are
+# methods of the reader instance that each module creates.
+[project.entry-points.vot_indexer]
+antiuav = "vot_datasets.antiuav:reader.list_sequences"
+lasot = "vot_datasets.lasot:reader.list_sequences"
+lsotb_tir = "vot_datasets.lsotb_tir:reader.list_sequences"
+annotation_tools = "vot_datasets.annotation_tools:reader.list_sequences"
+
+[project.entry-points.vot_loader]
+antiuav = "vot_datasets.antiuav:reader.read_sequence"
+lasot = "vot_datasets.lasot:reader.read_sequence"
+lsotb_tir = "vot_datasets.lsotb_tir:reader.read_sequence"
+annotation_tools = "vot_datasets.annotation_tools:reader.read_sequence"
+
+[tool.setuptools.dynamic]
+version = { attr = "vot_datasets.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+vot_datasets = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "ANN", "SIM", "PTH", "RUF", "C4", "RET"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.10"
+typeCheckingMode = "strict"
+# The toolkit is only partly annotated, so what it returns is often of unknown type.
+reportUnknownMemberType = false
+reportUnknownVariableType = false
+reportUnknownArgumentType = false
+reportMissingTypeStubs = false
